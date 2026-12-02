@@ -1,0 +1,1886 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chuma — история чумы</title>
+
+  <style>
+    /* ПЛАВНЫЙ ЗУМ ФОНА ПРИ ПРОКРУТКЕ */
+.scene-background img {
+  transition: transform .7s cubic-bezier(.2, .65, .3, 1);
+}
+
+/* ПОЯВЛЕНИЕ БЛОКОВ С УВЕЛИЧЕНИЕМ */
+.motion-ready .reveal {
+  transform: translateY(24px) scale(.9);
+  transition:
+    opacity .9s ease,
+    transform 1s cubic-bezier(.2, .65, .3, 1);
+}
+
+.motion-ready .reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* ЗУМ ФОТОГРАФИЙ */
+.photo img {
+  transition: transform .8s cubic-bezier(.2, .65, .3, 1);
+}
+
+@media (hover: hover) {
+  .photo:hover img {
+    transform: scale(1.12);
+  }
+}
+
+/* Увеличение при выборе фотографии с клавиатуры */
+.photo:focus-visible img {
+  transform: scale(1.12);
+}
+
+/* АНИМАЦИЯ ОТКРЫТИЯ ГАЛЕРЕИ */
+.image-viewer[open] {
+  animation: zoom-window-in .4s cubic-bezier(.2, .65, .3, 1);
+}
+
+.viewer-image {
+  transition: transform .3s cubic-bezier(.2, .65, .3, 1);
+}
+
+@keyframes zoom-window-in {
+  from {
+    opacity: 0;
+    transform: scale(.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ТЕЛЕВИЗОРЫ И БОЛЬШИЕ ЭКРАНЫ — FULL HD И 4K */
+@media screen and (min-width: 1920px) {
+  .layout {
+    width: 100%;
+    max-width: none;
+    padding-top: 5.4vh;
+  }
+
+  .theme-panel {
+    margin-top: max(0px, calc(29vh - 5.4vh));
+  }
+
+  .theme-panel,
+  .copy-card {
+    border-radius: clamp(12px, .75vw, 28px);
+  }
+
+  .photo {
+    border-radius: clamp(8px, .5vw, 20px);
+  }
+
+  /* Размер меню растёт вместе с экраном */
+  .theme-panel h1,
+  .theme-options {
+    font-size: 1.5vw;
+  }
+
+  .theme-options a,
+  .theme-options button {
+    min-height: 3.2vw;
+    padding: .5vw 1vw;
+  }
+
+  /* Примерно 16px на Full HD и 32px на 4K */
+  .copy-card,
+  .doctor-copy {
+    font-size: 1.35cqw;
+    line-height: 1.5;
+  }
+
+  .history-card p {
+    font-size: 1.18cqw;
+    line-height: 1.45;
+  }
+
+  .theme-notice,
+  .viewer-toolbar p,
+  .viewer-hint,
+  .viewer-controls output {
+    font-size: clamp(18px, .95vw, 38px);
+  }
+
+  /* Большое окно просмотра фотографий */
+  .image-viewer {
+    width: 90vw;
+    max-width: 90vw;
+    border-radius: 1vw;
+  }
+
+  .viewer-toolbar {
+    gap: 1vw;
+    padding: 1vw 1.2vw;
+  }
+
+  .viewer-controls {
+    gap: .35vw;
+  }
+
+  .viewer-controls button {
+    min-width: 3.2vw;
+    min-height: 3.2vw;
+    padding: .4vw .6vw;
+    border-radius: .35vw;
+    font-size: clamp(28px, 1.6vw, 64px);
+  }
+
+  .viewer-hint {
+    padding: .6vw 1.2vw;
+  }
+
+  /* Хорошо заметное выделение при навигации */
+  button:focus-visible,
+  a:focus-visible {
+    outline-width: .2vw;
+    outline-offset: .25vw;
+  }
+}
+
+/* УЧЁТ СИСТЕМНОЙ НАСТРОЙКИ УМЕНЬШЕННОЙ АНИМАЦИИ */
+@media (prefers-reduced-motion: reduce) {
+  .motion-ready .reveal,
+  .motion-ready .reveal.is-visible,
+  .photo img,
+  .photo:hover img,
+  .photo:focus-visible img,
+  .scene-background img {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .image-viewer[open],
+  .viewer-image {
+    animation: none;
+    transition: none;
+  }
+}
+    /* ОСНОВНЫЕ ЦВЕТА */
+    :root {
+      color-scheme: dark;
+      --canvas: #1e1e1e;
+      --card: #b0b0af;
+      --text: #ffffff;
+      --menu-text: #563731;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #c5a477;
+      outline-offset: 4px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /*
+      При ширине экрана 1076 px:
+      левый отступ около 56 px,
+      меню около 326 px,
+      промежуток около 31 px,
+      контент около 663 px.
+    */
+    .layout {
+      display: grid;
+      grid-template-columns: 32% minmax(0, 1fr);
+      align-items: start;
+      gap: 2.85vw;
+      max-width: 1920px;
+      margin-inline: auto;
+      padding: 58px 0 0 5.2vw;
+    }
+
+    /* МЕНЮ ВЫБОРА ТЕМЫ */
+    .theme-panel {
+      position: sticky;
+      top: 29vh;
+      margin-top: max(0px, calc(29vh - 58px));
+      aspect-ratio: 326 / 227;
+      padding: 6% 8%;
+      border-radius: var(--radius);
+      background: var(--card);
+      color: var(--menu-text);
+      text-align: center;
+    }
+
+    .theme-panel h1,
+    .theme-options {
+      font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      font-variant: small-caps;
+      font-weight: 700;
+      font-size: clamp(14px, 1.3vw, 23px);
+    }
+
+    .theme-panel h1 {
+      margin: 0;
+    }
+
+    .theme-options {
+      display: flex;
+      justify-content: space-around;
+      gap: 12px;
+      margin-top: 9%;
+    }
+
+    .theme-options a,
+    .theme-options button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 6px 12px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color .2s, transform .2s;
+    }
+
+    .theme-options a:hover,
+    .theme-options button:hover {
+      color: #2e1612;
+      transform: translateY(-2px);
+    }
+
+    .theme-notice {
+      margin-top: 8%;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .story {
+      min-width: 0;
+      container-type: inline-size;
+    }
+
+    /*
+      ПРОПОРЦИИ СЕКЦИЙ.
+      aspect-ratio задаёт отношение ширины к высоте.
+      Секции идут вплотную, как в макете.
+    */
+    .scene {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+    }
+
+    .scene-history {
+      aspect-ratio: 663 / 472;
+    }
+
+    .scene-doctors {
+      aspect-ratio: 663 / 400;
+    }
+
+    .scene-bacteria {
+      aspect-ratio: 666 / 432;
+    }
+
+    .scene-bubonic {
+      aspect-ratio: 666 / 467;
+    }
+
+    .scene-septic {
+      aspect-ratio: 666 / 885;
+    }
+
+    .scene-map {
+      aspect-ratio: 666 / 582;
+    }
+
+    /* ФОНОВЫЕ ИЗОБРАЖЕНИЯ */
+    .scene-background {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      background: #303030;
+      cursor: zoom-in;
+    }
+
+    .scene-background img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+
+      /* Измените положение, если нужно сдвинуть кадр фотографии. */
+      object-position: 50% 50%;
+
+      transform: scale(var(--background-scale, 1));
+    }
+
+    /* Легенда карты сохраняется целиком. */
+    .scene-map .scene-background img {
+      object-fit: contain;
+      transform: none;
+    }
+
+    /*
+      СЕРЫЕ БЛОКИ.
+      cqw — размер относительно ширины основного контента.
+      min-height позволяет карточке расти при добавлении текста.
+    */
+    .copy-card {
+      position: absolute;
+      z-index: 1;
+      width: 31.68%;
+      min-height: 23.12cqw;
+      padding: 2.25cqw 3.3cqw;
+      border-radius: var(--radius);
+      background: var(--card);
+      font-size: clamp(7px, 1.05cqw, 16px);
+      line-height: 1.48;
+    }
+
+    .history-card {
+      left: 53.4%;
+      top: 25%;
+      width: 43.44%;
+      min-height: 31.82cqw;
+      padding: 2.5cqw 2.2cqw;
+    }
+
+    .history-card p {
+      font-size: clamp(6px, .85cqw, 14px);
+      line-height: 1.4;
+    }
+
+    .bacteria-card {
+      left: 60.8%;
+      top: 44%;
+    }
+
+    .bubonic-card {
+      left: 60.8%;
+      top: 36.6%;
+      padding: 3.3cqw 2.8cqw 1.7cqw;
+    }
+
+    .septic-card {
+      left: 3.15%;
+      top: 9.5%;
+    }
+
+    .map-card {
+      left: 63.66%;
+      top: 52%;
+      padding: 6cqw 5.5cqw;
+    }
+
+    /* МАЛЕНЬКИЕ ФОТОГРАФИИ */
+    .photo {
+      display: block;
+      padding: 0;
+      border: 0;
+      border-radius: 5px;
+      overflow: hidden;
+      background: #929290;
+      cursor: zoom-in;
+    }
+
+    .photo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .55s cubic-bezier(.2, .65, .3, 1);
+    }
+
+    @media (hover: hover) {
+      .photo:hover img {
+        transform: scale(1.06);
+      }
+    }
+
+    .history-photos {
+      position: relative;
+      height: 21.3cqw;
+      margin-top: 2cqw;
+    }
+
+    .history-photo-one {
+      position: absolute;
+      left: 7%;
+      top: 0;
+      width: 36.3%;
+      aspect-ratio: 94 / 54;
+    }
+
+    .history-photo-two {
+      position: absolute;
+      left: 4%;
+      top: 9.2cqw;
+      width: 49.8%;
+      aspect-ratio: 129 / 80;
+    }
+
+    .history-photo-three {
+      position: absolute;
+      right: 8%;
+      top: 1.6cqw;
+      width: 25.9%;
+      aspect-ratio: 67 / 102;
+    }
+
+    .doctor-copy {
+      position: absolute;
+      z-index: 1;
+      left: 53.5%;
+      top: 26%;
+      width: 18.5%;
+      font-size: clamp(7px, 1.05cqw, 16px);
+      line-height: 1.48;
+    }
+
+    .doctor-portrait {
+      position: absolute;
+      z-index: 1;
+      left: 77%;
+      top: 20%;
+      width: 14.18%;
+      aspect-ratio: 94 / 131;
+    }
+
+    .doctor-treatment {
+      position: absolute;
+      z-index: 1;
+      left: 49%;
+      top: 56%;
+      width: 12.07%;
+      aspect-ratio: 1;
+    }
+
+    .bubonic-photos {
+      display: flex;
+      align-items: center;
+      gap: 5.1cqw;
+      margin-top: 1.2cqw;
+    }
+
+    .bubonic-detail {
+      flex: 0 0 9.16cqw;
+      aspect-ratio: 61 / 53;
+    }
+
+    .flea-photo {
+      flex: 0 0 8.41cqw;
+      aspect-ratio: 56 / 72;
+    }
+
+    .septic-photo {
+      position: absolute;
+      z-index: 1;
+      left: 70%;
+      top: 4.5%;
+      width: 19.37%;
+      aspect-ratio: 129 / 192;
+    }
+
+    /* ПОЯВЛЕНИЕ БЛОКОВ ПРИ ПРОКРУТКЕ */
+    .motion-ready .reveal {
+      opacity: 0;
+      transform: translateY(22px) scale(.985);
+      transition:
+        opacity .8s ease,
+        transform .8s cubic-bezier(.2, .65, .3, 1);
+    }
+
+    .motion-ready .reveal.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ОКНО УВЕЛИЧЕНИЯ */
+    .image-viewer {
+      width: min(1200px, 96vw);
+      max-width: 96vw;
+      height: 90vh;
+      height: 90dvh;
+      max-height: 94dvh;
+      padding: 0;
+      border: 1px solid #555;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #202020;
+      color: #eee;
+    }
+
+    .image-viewer[open] {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      animation: viewer-in .2s ease;
+    }
+
+    .image-viewer::backdrop {
+      background: #000c;
+      backdrop-filter: blur(6px);
+    }
+
+    .viewer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      border-bottom: 1px solid #ffffff18;
+    }
+
+    .viewer-toolbar p {
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .viewer-controls {
+      display: flex;
+      flex-shrink: 0;
+      gap: 4px;
+    }
+
+    .viewer-controls button {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 6px 10px;
+      border: 1px solid #ffffff25;
+      border-radius: 5px;
+      background: #303030;
+      cursor: pointer;
+      font-size: 22px;
+    }
+
+    .viewer-controls button:hover {
+      background: #454545;
+    }
+
+    .viewer-controls button:disabled {
+      opacity: .35;
+      cursor: default;
+    }
+
+    .viewer-controls output {
+      font-size: 14px;
+    }
+
+    .viewer-canvas {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 0;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .viewer-image {
+      max-width: 92%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      user-select: none;
+      transform-origin: center;
+      transition: transform .16s ease-out;
+    }
+
+    .viewer-canvas.is-zoomed {
+      cursor: grab;
+    }
+
+    .viewer-canvas.is-dragging {
+      cursor: grabbing;
+    }
+
+    .viewer-canvas.is-dragging .viewer-image {
+      transition: none;
+    }
+
+    .viewer-hint {
+      padding: 10px 16px;
+      color: #aaa;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    body.viewer-open {
+      overflow: hidden;
+    }
+
+    @keyframes viewer-in {
+      from {
+        opacity: 0;
+        transform: scale(.97);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* ПЛАНШЕТЫ */
+    @media (max-width: 760px) {
+      .layout {
+        display: block;
+        padding: 24px 0 0;
+      }
+
+      .theme-panel {
+        position: relative;
+        top: auto;
+        margin: 0 20px 24px;
+        padding: 20px 24px;
+        aspect-ratio: auto;
+      }
+
+      .theme-panel h1,
+      .theme-options {
+        font-size: 18px;
+      }
+
+      .theme-options {
+        margin-top: 10px;
+      }
+
+      .theme-notice {
+        margin-top: 8px;
+      }
+
+      .story {
+        width: 100%;
+      }
+    }
+
+    /*
+      ТЕЛЕФОНЫ.
+      Пропорции изображений сохраняются.
+      Текст переносится под фон, чтобы его было удобно читать.
+    */
+    @media (max-width: 540px) {
+      .scene {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        padding-bottom: 24px;
+        aspect-ratio: auto;
+        background: #252525;
+      }
+
+      .scene-background {
+        position: relative;
+        grid-column: 1 / -1;
+        height: auto;
+      }
+
+      .scene-history .scene-background {
+        aspect-ratio: 663 / 472;
+      }
+
+      .scene-doctors .scene-background {
+        aspect-ratio: 663 / 400;
+      }
+
+      .scene-bacteria .scene-background {
+        aspect-ratio: 666 / 432;
+      }
+
+      .scene-bubonic .scene-background {
+        aspect-ratio: 666 / 467;
+      }
+
+      .scene-septic .scene-background {
+        aspect-ratio: 666 / 885;
+      }
+
+      .scene-map .scene-background {
+        aspect-ratio: 666 / 582;
+      }
+
+      .copy-card,
+      .doctor-copy {
+        position: relative;
+        left: auto;
+        top: auto;
+        grid-column: 1 / -1;
+        width: auto;
+        min-height: 0;
+        margin: 0 20px;
+        padding: 22px;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .history-card p {
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .history-photos {
+        height: 43cqw;
+        margin-top: 20px;
+      }
+
+      .history-photo-two {
+        top: 18.5cqw;
+      }
+
+      .history-photo-three {
+        top: 3.2cqw;
+      }
+
+      .doctor-copy {
+        padding: 0;
+      }
+
+      .doctor-portrait,
+      .doctor-treatment {
+        position: relative;
+        left: auto;
+        top: auto;
+        width: 64%;
+        align-self: start;
+        justify-self: center;
+      }
+
+      .doctor-portrait {
+        grid-column: 2;
+        grid-row: 3;
+      }
+
+      .doctor-treatment {
+        grid-column: 1;
+        grid-row: 3;
+      }
+
+      .bubonic-photos {
+        gap: 30px;
+        margin-top: 20px;
+      }
+
+      .bubonic-detail {
+        flex-basis: 34%;
+      }
+
+      .flea-photo {
+        flex-basis: 31%;
+      }
+
+      .septic-photo {
+        position: absolute;
+        left: 70%;
+        top: 6cqw;
+        width: 19.37%;
+      }
+
+      .viewer-toolbar {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px;
+      }
+
+      .viewer-toolbar p {
+        flex-basis: 100%;
+      }
+
+      .viewer-controls {
+        margin-left: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+
+      .motion-ready .reveal {
+        opacity: 1;
+        transform: none;
+      }
+
+      .scene-background img {
+        transform: none;
+      }
+    }
+
+    /* ПАНЕЛЬ QUESTIONS */
+.theme-panel.questions-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  aspect-ratio: auto;
+  max-height: calc(71vh - 24px);
+  max-height: calc(71dvh - 24px);
+  padding: 24px;
+  text-align: left;
+}
+
+.questions-panel h1 {
+  flex-shrink: 0;
+  text-align: center;
+  font-size: clamp(20px, 1.5vw, 28px);
+}
+
+.questions-list {
+  min-height: 0;
+  margin: 0;
+  padding: 0 10px 4px 1.6em;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  font-size: clamp(14px, 1.1vw, 18px);
+  line-height: 1.5;
+}
+
+.questions-list:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.questions-list li {
+  padding-left: 4px;
+  animation: question-in .55s ease both;
+}
+
+.questions-list li + li {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #56373130;
+}
+
+/* Анимация появления каждого вопроса */
+@keyframes question-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* На телефоне панель закреплена сверху */
+@media (max-width: 760px) {
+  .theme-panel.questions-panel {
+    position: sticky;
+    top: 12px;
+    z-index: 5;
+    height: 32vh;
+    height: 32dvh;
+    max-height: none;
+    margin: 0 16px 24px;
+    padding: 14px 18px;
+    gap: 10px;
+  }
+}
+
+/* Телевизоры и большие экраны */
+@media (min-width: 1920px) {
+  .theme-panel.questions-panel {
+    padding: 1.5vw;
+    gap: 1vw;
+  }
+
+  .questions-panel h1 {
+    font-size: 1.5vw;
+  }
+
+  .questions-list {
+    font-size: 1.1vw;
+  }
+
+  .questions-list li + li {
+    margin-top: .7vw;
+    padding-top: .7vw;
+  }
+}
+
+/* Системная настройка уменьшенной анимации */
+@media (prefers-reduced-motion: reduce) {
+  .questions-list li {
+    animation: none;
+  }
+}
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+   <aside class="theme-panel questions-panel" aria-labelledby="questions-title">
+  <h1 id="questions-title">Questions</h1>
+
+  <ol
+    id="questions-list"
+    class="questions-list"
+    aria-label="Вопросы по просмотренным разделам"
+    aria-live="polite"
+    aria-relevant="additions"
+    tabindex="0"
+  ></ol>
+</aside>
+
+    <main id="chuma" class="story" aria-label="История чумы">
+      <!--
+        КАК ДОБАВИТЬ ФОТОГРАФИИ
+
+        1. Создайте папку images рядом с index.html.
+        2. Положите туда фотографии.
+        3. Укажите имя каждой фотографии в соответствующем src.
+           Например src="images/my-photo.jpg".
+        4. Для PNG или WebP укажите правильное расширение.
+        5. В alt добавьте краткое описание фотографии.
+
+        Пока файл отсутствует, скрипт показывает серую заглушку.
+        Пропорции изображений задаются в CSS.
+
+        КАК ЗАМЕНИТЬ ТЕКСТ
+
+        Найдите комментарий «ЗАМЕНИТЕ ТЕКСТ»
+        и отредактируйте содержимое следующего элемента p.
+      -->
+
+      <!-- СЕКЦИЯ 1. ИСТОРИЯ ЧУМЫ -->
+      <section class="scene scene-history" aria-labelledby="history-title">
+        <h2 id="history-title" class="visually-hidden">
+          Чума в Средние века
+        </h2>
+
+        <!-- ВСТАВЬТЕ ФОН С ГРАВЮРОЙ. Пропорции 663:472. -->
+        <button
+          class="scene-background zoomable"
+          type="button"
+          aria-label="Увеличить гравюру"
+        >
+          <img
+            src="images/CHuma-1-1024x717.jpg"
+            alt="Гравюра о чуме"
+            width="1326"
+            height="944"
+            fetchpriority="high"
+          >
+        </button>
+
+        <div class="copy-card history-card reveal">
+          <!-- ЗАМЕНИТЕ ТЕКСТ -->
+          <p>
+            Чума — инфекционное заболевание. Одна из самых известных
+            эпидемий охватила Европу в XIV веке и вошла в историю
+            под названием «Чёрная смерть».
+          </p>
+
+          <div class="history-photos">
+            <!-- ВСТАВЬТЕ ПЕРВОЕ ФОТО. Пропорции 94:54. -->
+            <button
+              class="photo history-photo-one zoomable"
+              type="button"
+              aria-label="Увеличить первое изображение"
+            >
+              <img
+                src="images/kart4nka.jpg"
+                alt="Первое изображение к истории чумы"
+                width="376"
+                height="216"
+              >
+            </button>
+
+            <!-- ВСТАВЬТЕ ВТОРОЕ ФОТО. Пропорции 129:80. -->
+            <button
+              class="photo history-photo-two zoomable"
+              type="button"
+              aria-label="Увеличить второе изображение"
+            >
+              <img
+                src="images/kart3nka.jpg"
+                alt="Второе изображение к истории чумы"
+                width="516"
+                height="320"
+              >
+            </button>
+
+            <!-- ВСТАВЬТЕ ВЕРТИКАЛЬНОЕ ФОТО. Пропорции 67:102. -->
+            <button
+              class="photo history-photo-three zoomable"
+              type="button"
+              aria-label="Увеличить третье изображение"
+            >
+              <img
+                src="images/kartinka.jpg"
+                alt="Третье изображение к истории чумы"
+                width="268"
+                height="408"
+              >
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- СЕКЦИЯ 2. ЧУМНЫЕ ДОКТОРА -->
+      <section class="scene scene-doctors" aria-labelledby="doctors-title">
+        <h2 id="doctors-title" class="visually-hidden">
+          Чумные доктора
+        </h2>
+
+        <!-- ВСТАВЬТЕ ФОН С КЛАДБИЩЕМ. Пропорции 663:400. -->
+        <button
+          class="scene-background zoomable"
+          type="button"
+          aria-label="Увеличить фон с кладбищем"
+        >
+          <img
+            src="images/images.jpg"
+            alt="Тёмный пейзаж с кладбищем"
+            width="1326"
+            height="800"
+            loading="lazy"
+          >
+        </button>
+
+        <div class="doctor-copy reveal">
+          <!-- ЗАМЕНИТЕ ТЕКСТ -->
+          <p>
+            Отдельная тема — доктора чумы, которых называли чумными
+            докторами. Они лечили заболевших во время эпидемий.
+            На иллюстрациях показаны их одежда и методы лечения.
+          </p>
+        </div>
+
+        <!-- ВСТАВЬТЕ ЧУМНОГО ДОКТОРА. Пропорции 94:131. -->
+        <button
+          class="photo doctor-portrait zoomable reveal"
+          type="button"
+          aria-label="Увеличить изображение чумного доктора"
+        >
+          <img
+            src="images/doktorchum.jpg"
+            alt="Чумной доктор в защитной одежде"
+            width="376"
+            height="524"
+            loading="lazy"
+          >
+        </button>
+
+        <!-- ВСТАВЬТЕ КВАДРАТНУЮ ИЛЛЮСТРАЦИЮ. -->
+        <button
+          class="photo doctor-treatment zoomable reveal"
+          type="button"
+          aria-label="Увеличить иллюстрацию лечения"
+        >
+          <img
+            src="images/lecheniechyms.jpg"
+            alt="Историческая иллюстрация лечения"
+            width="320"
+            height="320"
+            loading="lazy"
+          >
+        </button>
+      </section>
+
+      <!-- СЕКЦИЯ 3. БАКТЕРИИ -->
+      <section class="scene scene-bacteria" aria-labelledby="bacteria-title">
+        <h2 id="bacteria-title" class="visually-hidden">
+          Возбудитель чумы
+        </h2>
+
+        <!-- ВСТАВЬТЕ ФОН С БАКТЕРИЯМИ. Пропорции 666:432. -->
+        <button
+          class="scene-background zoomable"
+          type="button"
+          aria-label="Увеличить изображение бактерий"
+        >
+          <img
+            src="images/Yesterrer.jpg"
+            alt="Бактерии Yersinia pestis"
+            width="1332"
+            height="864"
+            loading="lazy"
+          >
+        </button>
+
+        <div class="copy-card bacteria-card reveal">
+          <!-- ЗАМЕНИТЕ ТЕКСТ -->
+          <p>
+            Возбудителем чумы является бактерия Yersinia pestis,
+            изображённая на фоне. Выделяют три основные формы чумы —
+            бубонную, лёгочную и септическую.
+          </p>
+        </div>
+      </section>
+
+      <!-- СЕКЦИЯ 4. БУБОННАЯ ЧУМА -->
+      <section class="scene scene-bubonic" aria-labelledby="bubonic-title">
+        <h2 id="bubonic-title" class="visually-hidden">
+          Бубонная чума
+        </h2>
+
+        <!-- ВСТАВЬТЕ ФОН С НАСЕКОМЫМИ. Пропорции 666:467. -->
+        <button
+          class="scene-background zoomable"
+          type="button"
+          aria-label="Увеличить фон с насекомыми"
+        >
+          <img
+            src="images/tarakani.jpg"
+            alt="Насекомые крупным планом"
+            width="1332"
+            height="934"
+            loading="lazy"
+          >
+        </button>
+
+        <div class="copy-card bubonic-card reveal">
+          <!-- ЗАМЕНИТЕ ТЕКСТ -->
+          <p>
+            Бубонная чума — самая распространённая форма чумы.
+            Она передаётся через укусы заражённых блох
+            и сопровождается воспалением лимфатических узлов. Летальность 30-60%
+          </p>
+
+          <div class="bubonic-photos">
+            <!-- ВСТАВЬТЕ ФОТО. Пропорции 61:53. -->
+            <button
+              class="photo bubonic-detail zoomable"
+              type="button"
+              aria-label="Увеличить иллюстрацию бубонной чумы"
+            >
+              <img
+                src="images/bybonka.jpg"
+                alt="Иллюстрация бубонной формы чумы"
+                width="244"
+                height="212"
+                loading="lazy"
+              >
+            </button>
+
+            <!-- ВСТАВЬТЕ ФОТО БЛОХИ. Пропорции 56:72. -->
+            <button
+              class="photo flea-photo zoomable"
+              type="button"
+              aria-label="Увеличить изображение блохи"
+            >
+              <img
+                src="images/blohi.jpg"
+                alt="Блоха"
+                width="224"
+                height="288"
+                loading="lazy"
+              >
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- СЕКЦИЯ 5. СЕПТИЧЕСКАЯ ЧУМА -->
+      <section class="scene scene-septic" aria-labelledby="septic-title">
+        <h2 id="septic-title" class="visually-hidden">
+          Септическая чума
+        </h2>
+
+        <!-- ВСТАВЬТЕ СХЕМУ КРОВООБРАЩЕНИЯ. Пропорции 666:885. -->
+        <button
+          class="scene-background zoomable"
+          type="button"
+          aria-label="Увеличить схему кровообращения"
+        >
+          <img
+            src="images/imageskrovka.jpg"
+            alt="Кровеносная система человека"
+            width="1332"
+            height="1770"
+            loading="lazy"
+          >
+        </button>
+
+        <div class="copy-card septic-card reveal">
+          <!-- ЗАМЕНИТЕ ТЕКСТ -->
+          <p>
+            Септическая чума — форма заболевания, при которой
+            инфекция распространяется через кровь. летальность 100%. Если бы меня укусил Алинур то я бы мог заразится На фоне
+            изображена кровеносная система человека.
+          </p>
+        </div>
+
+        <!-- ВСТАВЬТЕ ВЕРТИКАЛЬНОЕ ФОТО. Пропорции 129:192. -->
+        <button
+          class="photo septic-photo zoomable reveal"
+          type="button"
+          aria-label="Увеличить иллюстрацию септической чумы"
+        >
+          <img
+            src="images/septicheskayachyma.jpg"
+            alt="Иллюстрация септической формы чумы"
+            width="516"
+            height="768"
+            loading="lazy"
+          >
+        </button>
+      </section>
+
+      <!-- СЕКЦИЯ 6. КАРТА -->
+      <section class="scene scene-map" aria-labelledby="map-title">
+        <h2 id="map-title" class="visually-hidden">
+          Распространение чумы
+        </h2>
+
+        <!--
+          ВСТАВЬТЕ КАРТУ ВМЕСТЕ С ЛЕГЕНДОЙ.
+          Пропорции 666:582.
+        -->
+        <button
+          class="scene-background zoomable"
+          type="button"
+          aria-label="Увеличить карту распространения чумы"
+        >
+          <img
+            src="images/europemap.jpg"
+            alt="Карта распространения чумы в 1346–1353 годах"
+            width="1332"
+            height="1164"
+            loading="lazy"
+          >
+        </button>
+
+        <div class="copy-card map-card reveal">
+          <!-- ЗАМЕНИТЕ ТЕКСТ -->
+          <p>Распространение чумы по Европе шла быстро из за отсуствие гигиены и канализаций в Европе были все виды чумы легочная бубонная и септическая</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ОКНО УВЕЛИЧЕНИЯ ФОТОГРАФИЙ -->
+  <dialog class="image-viewer" aria-labelledby="viewer-title">
+    <div class="viewer-toolbar">
+      <p id="viewer-title">Изображение</p>
+
+      <div class="viewer-controls" aria-label="Масштаб изображения">
+        <button type="button" data-zoom="out" aria-label="Уменьшить">
+          −
+        </button>
+
+        <button type="button" data-zoom="reset" aria-label="Сбросить масштаб">
+          <output id="zoom-value">100%</output>
+        </button>
+
+        <button type="button" data-zoom="in" aria-label="Увеличить">
+          +
+        </button>
+
+        <button type="button" data-close aria-label="Закрыть просмотр">
+          ×
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="viewer-canvas"
+      tabindex="0"
+      aria-label="Изображение. Плюс и минус изменяют масштаб. Увеличенное изображение можно перетаскивать."
+    >
+      <img class="viewer-image" alt="" draggable="false">
+    </div>
+
+    <p class="viewer-hint">
+      Колесо мыши или + / − — масштаб ·
+      Перетаскивание — перемещение · Esc — закрыть
+    </p>
+  </dialog>
+
+  <script>
+    "use strict";
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    );
+
+    const scenes = [...document.querySelectorAll(".scene")];
+    const reveals = [...document.querySelectorAll(".reveal")];
+
+    /*
+      Если фотография ещё не добавлена, создаём серую заглушку.
+      После добавления файла обновите страницу.
+    */
+    document.querySelectorAll(".zoomable img").forEach((image) => {
+      function showPlaceholder() {
+        if (image.dataset.placeholder) return;
+
+        image.dataset.placeholder = "true";
+
+        const fileName = image.getAttribute("src").split("/").pop();
+        const canvas = document.createElement("canvas");
+
+        canvas.width = Number(image.getAttribute("width"));
+        canvas.height = Number(image.getAttribute("height"));
+
+        const context = canvas.getContext("2d");
+
+        context.fillStyle = image.closest(".photo")
+          ? "#929290"
+          : "#363636";
+
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.fillStyle = "#dedede";
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+
+        const fontSize = Math.max(
+          11,
+          Math.round(canvas.width * 0.02)
+        );
+
+        context.font = `${fontSize}px Arial`;
+
+        context.fillText(
+          fileName,
+          canvas.width / 2,
+          canvas.height / 2,
+          canvas.width * 0.9
+        );
+
+        image.src = canvas.toDataURL("image/jpeg", 0.8);
+      }
+
+      image.addEventListener("error", showPlaceholder, { once: true });
+
+      if (image.complete && image.naturalWidth === 0) {
+        showPlaceholder();
+      }
+    });
+
+    /* АНИМАЦИЯ ПОЯВЛЕНИЯ ПРИ ПРОКРУТКЕ */
+    if ("IntersectionObserver" in window) {
+      document.documentElement.classList.add("motion-ready");
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.12
+      });
+
+      reveals.forEach((element) => observer.observe(element));
+    }
+
+    /* ПЛАВНЫЙ ЗУМ ФОНА ПРИ ПРОКРУТКЕ, МАКСИМУМ 4% */
+    let frameRequested = false;
+
+    function updateBackgrounds() {
+      frameRequested = false;
+
+      scenes.forEach((scene) => {
+        const bounds = scene.getBoundingClientRect();
+
+        if (
+          bounds.bottom < 0 ||
+          bounds.top > window.innerHeight
+        ) {
+          return;
+        }
+
+        const progress = Math.max(
+          0,
+          Math.min(
+            1,
+            (window.innerHeight - bounds.top) /
+            (window.innerHeight + bounds.height)
+          )
+        );
+
+        const backgroundScale = reducedMotion.matches
+          ? 1
+          : 1 + progress * 0.04;
+
+        scene.style.setProperty(
+          "--background-scale",
+          String(backgroundScale)
+        );
+      });
+    }
+
+    function requestBackgroundUpdate() {
+      if (!frameRequested) {
+        frameRequested = true;
+        requestAnimationFrame(updateBackgrounds);
+      }
+    }
+
+    window.addEventListener("scroll", requestBackgroundUpdate, {
+      passive: true
+    });
+
+    window.addEventListener("resize", requestBackgroundUpdate);
+    reducedMotion.addEventListener("change", requestBackgroundUpdate);
+
+    requestBackgroundUpdate();
+
+    /* ПЛАВНЫЙ ПЕРЕХОД К НАЧАЛУ */
+    document.querySelector('a[href="#chuma"]')?.addEventListener(
+      "click",
+      (event) => {
+        event.preventDefault();
+
+        document.querySelector("#chuma").scrollIntoView({
+          behavior: reducedMotion.matches ? "instant" : "smooth",
+          block: "start"
+        });
+      }
+    );
+
+    /* ЗАГОТОВКА ВТОРОЙ ТЕМЫ */
+    document.querySelector(".pending-theme")?.addEventListener(
+      "click",
+      () => {
+        document.querySelector(".theme-notice").hidden = false;
+      }
+    );
+
+    /* ПРОСМОТР И МАСШТАБИРОВАНИЕ ИЗОБРАЖЕНИЙ */
+    const viewer = document.querySelector(".image-viewer");
+    const viewerImage = document.querySelector(".viewer-image");
+    const viewerCanvas = document.querySelector(".viewer-canvas");
+    const viewerTitle = document.querySelector("#viewer-title");
+    const zoomValue = document.querySelector("#zoom-value");
+    const zoomIn = document.querySelector('[data-zoom="in"]');
+    const zoomOut = document.querySelector('[data-zoom="out"]');
+
+    const pointers = new Map();
+
+    let scale = 1;
+    let offsetX = 0;
+    let offsetY = 0;
+    let lastPinchDistance = 0;
+
+    function renderImage() {
+      const maxX = Math.max(
+        0,
+        (viewerImage.clientWidth * scale - viewerCanvas.clientWidth) / 2
+      );
+
+      const maxY = Math.max(
+        0,
+        (viewerImage.clientHeight * scale - viewerCanvas.clientHeight) / 2
+      );
+
+      offsetX = Math.max(-maxX, Math.min(maxX, offsetX));
+      offsetY = Math.max(-maxY, Math.min(maxY, offsetY));
+
+      viewerImage.style.transform =
+        `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
+
+      zoomValue.value = `${Math.round(scale * 100)}%`;
+
+      viewerCanvas.classList.toggle("is-zoomed", scale > 1);
+      zoomOut.disabled = scale <= 1;
+      zoomIn.disabled = scale >= 4;
+    }
+
+    function setScale(nextScale) {
+      scale = Math.min(4, Math.max(1, nextScale));
+      renderImage();
+    }
+
+    function resetImage() {
+      offsetX = 0;
+      offsetY = 0;
+      setScale(1);
+    }
+
+    document.querySelectorAll(".zoomable").forEach((button) => {
+      button.addEventListener("click", () => {
+        const image = button.querySelector("img");
+
+        viewerImage.src = image.currentSrc || image.src;
+        viewerImage.alt = image.alt;
+        viewerTitle.textContent = image.alt;
+
+        viewer.showModal();
+        document.body.classList.add("viewer-open");
+
+        resetImage();
+        viewerCanvas.focus({ preventScroll: true });
+      });
+    });
+
+    viewerImage.addEventListener("load", renderImage);
+
+    zoomIn.addEventListener("click", () => {
+      setScale(scale + 0.25);
+    });
+
+    zoomOut.addEventListener("click", () => {
+      setScale(scale - 0.25);
+    });
+
+    document.querySelector('[data-zoom="reset"]').addEventListener(
+      "click",
+      resetImage
+    );
+
+    document.querySelector("[data-close]").addEventListener(
+      "click",
+      () => viewer.close()
+    );
+
+    viewer.addEventListener("close", () => {
+      document.body.classList.remove("viewer-open");
+      pointers.clear();
+      lastPinchDistance = 0;
+      viewerCanvas.classList.remove("is-dragging");
+    });
+
+    /* Закрытие по нажатию на затемнённый фон вокруг окна. */
+    viewer.addEventListener("click", (event) => {
+      if (event.target !== viewer) return;
+
+      const bounds = viewer.getBoundingClientRect();
+
+      if (
+        event.clientX < bounds.left ||
+        event.clientX > bounds.right ||
+        event.clientY < bounds.top ||
+        event.clientY > bounds.bottom
+      ) {
+        viewer.close();
+      }
+    });
+
+    /* Esc обрабатывается стандартным элементом dialog. */
+    viewer.addEventListener("keydown", (event) => {
+      if (!["+", "=", "-", "0"].includes(event.key)) return;
+
+      event.preventDefault();
+
+      if (event.key === "0") {
+        resetImage();
+      } else {
+        setScale(scale + (event.key === "-" ? -0.25 : 0.25));
+      }
+    });
+
+    viewerCanvas.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      setScale(scale - event.deltaY * 0.002);
+    }, {
+      passive: false
+    });
+
+    function pinchDistance() {
+      const [first, second] = [...pointers.values()];
+
+      return Math.hypot(
+        second.x - first.x,
+        second.y - first.y
+      );
+    }
+
+    /* Перетаскивание мышью и масштабирование двумя пальцами. */
+    viewerCanvas.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+
+      pointers.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY
+      });
+
+      viewerCanvas.setPointerCapture(event.pointerId);
+      viewerCanvas.classList.add("is-dragging");
+
+      if (pointers.size === 2) {
+        lastPinchDistance = pinchDistance();
+      }
+    });
+
+    viewerCanvas.addEventListener("pointermove", (event) => {
+      const previous = pointers.get(event.pointerId);
+      if (!previous) return;
+
+      pointers.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY
+      });
+
+      if (pointers.size === 2) {
+        const distance = pinchDistance();
+
+        if (lastPinchDistance > 0) {
+          setScale(scale * distance / lastPinchDistance);
+        }
+
+        lastPinchDistance = distance;
+      } else if (pointers.size === 1 && scale > 1) {
+        offsetX += event.clientX - previous.x;
+        offsetY += event.clientY - previous.y;
+        renderImage();
+      }
+    });
+
+    function releasePointer(event) {
+      pointers.delete(event.pointerId);
+      lastPinchDistance = 0;
+
+      if (pointers.size === 0) {
+        viewerCanvas.classList.remove("is-dragging");
+      }
+    }
+
+    viewerCanvas.addEventListener("pointerup", releasePointer);
+    viewerCanvas.addEventListener("pointercancel", releasePointer);
+    viewerCanvas.addEventListener("lostpointercapture", releasePointer);
+
+    window.addEventListener("resize", () => {
+      if (viewer.open) renderImage();
+    });
+  </script>
+  <script>
+(() => {
+  function initQuestions() {
+    const layout = document.querySelector(".layout");
+    if (!layout) return;
+
+    let panel = layout.querySelector(".questions-panel, .theme-panel");
+
+    if (!panel) {
+      panel = document.createElement("aside");
+      panel.className = "theme-panel";
+      layout.prepend(panel);
+    }
+
+    if (panel.dataset.questionsReady === "true") return;
+
+    /* ЗДЕСЬ МОЖНО МЕНЯТЬ ТЕКСТЫ ВОПРОСОВ */
+    const questionGroups = [
+      {
+        section: ".scene-history",
+        questions: [
+          "Как называлась известная эпидемия чумы?",
+          "В каком веке она охватила Европу?"
+        ]
+      },
+      {
+        section: ".scene-doctors",
+        questions: [
+          "Кого называли чумными докторами?",
+          "Что иллюстрации рассказывают об их одежде и лечении?"
+        ]
+      },
+      {
+        section: ".scene-bacteria",
+        questions: [
+          "Какая бактерия вызывает чуму?",
+          "Какие три основные формы чумы выделяют?"
+        ]
+      },
+      {
+        section: ".scene-bubonic",
+        questions: [
+          "Как бубонная чума передаётся человеку?",
+          "Какой характерный признак этой формы заболевания?"
+        ]
+      },
+      {
+        section: ".scene-septic",
+        questions: [
+          "Через что распространяется инфекция при септической чуме?",
+          "Какая система организма изображена на фоне?"
+        ]
+      },
+      {
+        section: ".scene-map",
+        questions: [
+          "Какой период распространения чумы показан на карте?",
+          "Какие пути распространения обозначены на карте?"
+        ]
+      }
+    ];
+
+    /* Создаём заголовок и список автоматически */
+    panel.classList.add("questions-panel");
+    panel.setAttribute("aria-labelledby", "questions-title");
+
+    panel.innerHTML = `
+      <h1 id="questions-title">Questions</h1>
+      <ol
+        id="questions-list"
+        class="questions-list"
+        tabindex="0"
+        aria-label="Вопросы по просмотренным разделам"
+        aria-live="polite"
+        aria-relevant="additions"
+      ></ol>
+    `;
+
+    const list = panel.querySelector("#questions-list");
+    const motion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    );
+
+    const sections = questionGroups.map((group) => ({
+      element: document.querySelector(group.section),
+      questions: group.questions
+    })).filter((group) => group.element);
+
+    if (!sections.length) {
+      console.error(
+        "Questions: не найдены секции .scene-history, .scene-doctors и другие."
+      );
+      return;
+    }
+
+    panel.dataset.questionsReady = "true";
+
+    let shownGroups = 0;
+    let frameRequested = false;
+
+    function addQuestionsThrough(lastIndex) {
+      if (lastIndex < shownGroups) return;
+
+      const followNewQuestions =
+        list.scrollHeight - list.scrollTop - list.clientHeight < 32;
+
+      const fragment = document.createDocumentFragment();
+
+      for (; shownGroups <= lastIndex; shownGroups++) {
+        sections[shownGroups].questions.forEach((question, index) => {
+          const item = document.createElement("li");
+
+          item.textContent = question;
+          item.style.animationDelay = `${index * 120}ms`;
+
+          fragment.append(item);
+        });
+      }
+
+      list.append(fragment);
+
+      if (followNewQuestions) {
+        list.scrollTo({
+          top: list.scrollHeight,
+          behavior: motion.matches ? "instant" : "smooth"
+        });
+      }
+    }
+
+    function updateQuestions() {
+      frameRequested = false;
+      let reachedSection = 0;
+
+      sections.forEach((group, index) => {
+        const top = group.element.getBoundingClientRect().top;
+
+        if (top <= window.innerHeight * .5) {
+          reachedSection = index;
+        }
+      });
+
+      const pageBottom = document.documentElement.scrollHeight;
+
+      if (window.scrollY + window.innerHeight >= pageBottom - 2) {
+        reachedSection = sections.length - 1;
+      }
+
+      addQuestionsThrough(reachedSection);
+    }
+
+    function scheduleUpdate() {
+      if (frameRequested) return;
+
+      frameRequested = true;
+      requestAnimationFrame(updateQuestions);
+    }
+
+    /* Первые два вопроса показываем сразу */
+    addQuestionsThrough(0);
+
+    window.addEventListener("scroll", scheduleUpdate, {
+      passive: true
+    });
+
+    window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("pageshow", scheduleUpdate);
+
+    scheduleUpdate();
+  }
+
+  /* Ждём готовности HTML-разметки */
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initQuestions,
+      { once: true }
+    );
+  } else {
+    initQuestions();
+  }
+})();
+</script>
+</body>
+</html>
